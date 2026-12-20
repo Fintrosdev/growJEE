@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>GrowJEE Focus</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="shell">
+  <nav id="sidebar">
+    <div class="brand"><span class="dot"></span><div><b>GrowJEE</b><small>Focus</small></div></div>
+    <div class="nav-item active" data-page="dashboard"><span class="ic">◆</span>Dashboard</div>
+    <div class="nav-item" data-page="focus"><span class="ic">◷</span>Focus Timer</div>
+    <div class="nav-item" data-page="sites"><span class="ic">▣</span>Block Sites</div>
+    <div class="nav-item" data-page="apps"><span class="ic">▤</span>Block Apps</div>
+    <div class="nav-item" data-page="screentime"><span class="ic">▥</span>Screen Time</div>
+    <div class="nav-item" data-page="settings"><span class="ic">⚙</span>Settings</div>
+    <div class="sidebar-foot" id="hostsStatus">Checking permissions…</div>
+  </nav>
+
+  <main id="main">
+
+    <!-- DASHBOARD -->
+    <section class="page active" id="page-dashboard">
+      <div class="heading">
+        <div class="eyebrow">Overview</div>
+        <h1>Today</h1>
+        <p>Your focus sessions, screen time and active blocks at a glance.</p>
+      </div>
+      <div class="grid cols-4" id="dashStats"></div>
+      <div class="grid cols-2" style="margin-top:16px">
+        <div class="card">
+          <h2>Last 7 days — total screen time</h2>
+          <canvas class="chart" id="dashChart"></canvas>
+        </div>
+        <div class="card">
+          <h2>Recent focus sessions</h2>
+          <div class="list" id="dashSessions"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOCUS -->
+    <section class="page" id="page-focus">
+      <div class="heading">
+        <div class="eyebrow">Deep work</div>
+        <h1>Focus Timer</h1>
+        <p>While a session is running, your blocked sites and apps are enforced — plus anything you add below as focus-only extras.</p>
+      </div>
+      <div class="grid cols-2">
+        <div class="card">
+          <h2>Start a session</h2>
+          <div class="timer-ring">
+            <svg width="200" height="200">
+              <circle class="bg" cx="100" cy="100" r="88" fill="none" stroke-width="10"></circle>
+              <circle class="fg" id="ringFg" cx="100" cy="100" r="88" fill="none" stroke-width="10" stroke-dasharray="553" stroke-dashoffset="553"></circle>
+            </svg>
+            <div class="label"><div class="t" id="ringTime">25:00</div><div class="s" id="ringState">Ready</div></div>
+          </div>
+          <div class="chip-row" id="durationChips" style="justify-content:center;margin-top:8px">
+            <div class="chip" data-min="25">25m</div>
+            <div class="chip" data-min="50">50m</div>
+            <div class="chip" data-min="90">90m</div>
+            <div class="chip" data-min="120">120m</div>
+          </div>
+          <div class="row" style="justify-content:center;margin-top:16px;gap:12px">
+            <button class="btn primary" id="focusStartBtn">Start Focus Session</button>
+            <button class="btn danger" id="focusStopBtn" style="display:none">End Session</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Focus-only extras</h2>
+          <p class="hint">Blocked only while a session is running — on top of your permanent block lists.</p>
+          <div class="row" style="margin-top:12px">
+            <input type="text" id="extraSiteInput" placeholder="e.g. netflix.com">
+            <button class="btn" id="extraSiteAdd">Add site</button>
+          </div>
+          <div class="list" id="extraSiteList"></div>
+          <div class="row" style="margin-top:14px">
+            <input type="text" id="extraAppInput" placeholder="e.g. Spotify">
+            <button class="btn" id="extraAppAdd">Add app</button>
+          </div>
+          <div class="list" id="extraAppList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SITES -->
+    <section class="page" id="page-sites">
+      <div class="heading">
+        <div class="eyebrow">Permanent</div>
+        <h1>Block Sites</h1>
+        <p>Redirects these domains to nothing, system-wide, in every browser — on whenever the toggle is on, not just during a focus session.</p>
+      </div>
+      <div class="card">
+        <div class="row">
+          <input type="text" id="siteInput" placeholder="example.com" style="flex:1">
+          <button class="btn primary" id="siteAdd">Add site</button>
+        </div>
+        <div class="list" id="siteList" style="margin-top:14px"></div>
+      </div>
+    </section>
+
+    <!-- APPS -->
+    <section class="page" id="page-apps">
+      <div class="heading">
+        <div class="eyebrow">Permanent</div>
+        <h1>Block Apps</h1>
+        <p>Closes a matching app the moment it opens, and keeps it closed while the toggle is on. Use the app's process name (e.g. "Discord", "Steam").</p>
+      </div>
+      <div class="card">
+        <div class="row">
+          <input type="text" id="appInput" placeholder="Discord" style="flex:1">
+          <button class="btn primary" id="appAdd">Add app</button>
+        </div>
+        <div class="list" id="appList" style="margin-top:14px"></div>
+      </div>
+    </section>
+
+    <!-- SCREEN TIME -->
+    <section class="page" id="page-screentime">
+      <div class="heading">
+        <div class="eyebrow">Tracking</div>
+        <h1>Screen Time</h1>
+        <p>Which apps held your attention, by day.</p>
+      </div>
+      <div class="grid cols-2">
+        <div class="card">
+          <h2>Last 7 days</h2>
+          <canvas class="chart" id="stChart"></canvas>
+        </div>
+        <div class="card">
+          <h2>Today by app</h2>
+          <div class="list" id="stToday"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="page" id="page-settings">
+      <div class="heading">
+        <div class="eyebrow">Configure</div>
+        <h1>Settings</h1>
+      </div>
+      <div class="card" style="max-width:520px">
+        <div class="list-item">
+          <div class="name">Keep running in the background<small>Closing the window minimizes to the tray instead of quitting, so blocks stay active</small></div>
+          <label class="switch"><input type="checkbox" id="setLaunchMin"><span class="track"></span><span class="thumb"></span></label>
+        </div>
+        <div class="list-item">
+          <div class="name">Flush DNS cache on every change<small>Makes a new site block take effect immediately in most browsers</small></div>
+          <label class="switch"><input type="checkbox" id="setFlushDns"><span class="track"></span><span class="thumb"></span></label>
+        </div>
+        <p class="hint" style="margin-top:14px" id="hostsPathHint"></p>
+      </div>
+    </section>
+
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
