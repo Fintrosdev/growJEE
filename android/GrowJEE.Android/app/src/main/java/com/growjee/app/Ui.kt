@@ -4,6 +4,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -26,7 +27,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.matchParentSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -300,7 +300,7 @@ fun ChoiceField(label: String, value: String, options: List<String>, onPick: (St
             value = value, onValueChange = {}, readOnly = true, label = { Text(label) },
             trailingIcon = { Text("▾", color = C.Muted) }, modifier = Modifier.fillMaxWidth(), colors = fieldColors(), shape = RoundedCornerShape(4.dp)
         )
-        Box(Modifier.matchParentSize().clickable { open = true })
+        Box(Modifier.fillMaxSize().clickable { open = true })
         DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = Color(0xF2161C2B)) {
             options.forEach { o -> DropdownMenuItem(text = { Text(o, color = C.Main) }, onClick = { onPick(o); open = false }) }
         }
