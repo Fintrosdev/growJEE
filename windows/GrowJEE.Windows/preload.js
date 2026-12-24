@@ -17,7 +17,12 @@ contextBridge.exposeInMainWorld('gj', {
   addExtraApp: name => ipcRenderer.invoke('focusExtra:addApp', name),
   removeExtraApp: name => ipcRenderer.invoke('focusExtra:removeApp', name),
 
-  focusStart: minutes => ipcRenderer.invoke('focus:start', minutes),
+  focusStart: (minutes, meta) => ipcRenderer.invoke('focus:start', minutes, meta),
+  cloudStatus: () => ipcRenderer.invoke('cloud:status'),
+  cloudSignIn: (e, p) => ipcRenderer.invoke('cloud:signIn', e, p),
+  cloudSignOut: () => ipcRenderer.invoke('cloud:signOut'),
+  cloudSync: () => ipcRenderer.invoke('cloud:sync'),
+  onFocusEnded: cb => ipcRenderer.on('focus-ended', (e, r) => cb(r)),
   focusStop: () => ipcRenderer.invoke('focus:stop'),
   focusStatus: () => ipcRenderer.invoke('focus:status'),
   focusSessions: () => ipcRenderer.invoke('focus:sessions'),

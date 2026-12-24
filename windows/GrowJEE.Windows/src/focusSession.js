@@ -12,7 +12,8 @@ class FocusSession {
    *                                   block-list edit, so there's one source
    *                                   of truth for "what should be blocked now".
    */
-  constructor(store, recompute) {
+  constructor(store, recompute, onFinish) {
+    this.onFinish = onFinish || (() => {});
     this.store = store;
     this.recompute = recompute;
     this.timer = null;
@@ -32,11 +33,12 @@ class FocusSession {
       start: this.active.start,
       end: this.active.end,
       plannedMin: this.active.plannedMin,
+      meta: this.active.meta,
       remainingSec: Math.round(remainingMs / 1000),
     };
   }
 
-  async start(minutes) {
+  async start(minutes, meta = {}) {
     if (this.active) throw new Error('A focus session is already running.');
     const now = Date.now();
     this.active = {
@@ -44,6 +46,7 @@ class FocusSession {
       start: now,
       end: now + minutes * 60 * 1000,
       plannedMin: minutes,
+      meta,
     };
     this.timer = setTimeout(() => this._finish(true), minutes * 60 * 1000);
     await this.recompute();
@@ -66,6 +69,8 @@ class FocusSession {
       completed,
     });
     this.store.save();
+    const doneMin = (Date.now() - finished.start) / 60000;
+    try { this.onFinish({ finished, completed, doneMin }); } catch (e) { console.error(e); }
 
     // drop back to just the permanent block lists
     await this.recompute();

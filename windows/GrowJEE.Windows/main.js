@@ -5,6 +5,7 @@ const hostsBlock = require('./src/hostsBlock');
 const { ProcessWatcher } = require('./src/processWatch');
 const { ScreenTimeTracker } = require('./src/screenTime');
 const { FocusSession } = require('./src/focusSession');
+const { Cloud } = require('./src/cloud');
 
 let mainWindow = null;
 let tray = null;
@@ -43,7 +44,22 @@ async function recompute() {
   return { sites: [...sites], apps: [...apps], hostsError };
 }
 
-const focusSession = new FocusSession(store, recompute);
+const cloud = new Cloud(store);
+
+// When a focus run ends, push the minutes into the web app's study log
+// (so XP / streak / missions move on web too). Under 30s is ignored.
+const focusSession = new FocusSession(store, recompute, async ({ finished, completed, doneMin }) => {
+  let result = { skipped: true };
+  if (doneMin * 60 >= 30) {
+    const m = finished.meta || {};
+    result = await cloud.logStudy({
+      subject: m.subject, chapter: m.chapter, type: m.type,
+      minutes: completed ? finished.plannedMin : doneMin,
+      notes: completed ? 'Focus Mode run (Windows app)' : 'Focus Mode run, ended early (Windows app)',
+    });
+  }
+  mainWindow?.webContents.send('focus-ended', { completed, minutes: Math.round(doneMin), result });
+});
 
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -53,6 +69,8 @@ function createWindow() {
     minHeight: 600,
     backgroundColor: '#04060b',
     autoHideMenuBar: true,
+    titleBarStyle: 'hidden',
+    titleBarOverlay: { color: '#04060b', symbolColor: '#8a94ab', height: 40 },
     icon: path.join(__dirname, 'build', 'icon.ico'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -202,9 +220,14 @@ ipcMain.handle('focusExtra:removeApp', async (e, name) => {
   return d.focusBlockExtra;
 });
 
-ipcMain.handle('focus:start', async (e, minutes) => {
-  return focusSession.start(Math.max(1, Math.min(480, Math.round(minutes))));
+ipcMain.handle('focus:start', async (e, minutes, meta) => {
+  return focusSession.start(Math.max(1, Math.min(480, Math.round(minutes))), meta || {});
 });
+
+ipcMain.handle('cloud:status', () => cloud.status());
+ipcMain.handle('cloud:signIn', (e, email, pw) => cloud.signIn(String(email).trim(), String(pw)).catch(err => ({ error: err.message })));
+ipcMain.handle('cloud:signOut', () => cloud.signOut());
+ipcMain.handle('cloud:sync', () => cloud.sync());
 ipcMain.handle('focus:stop', async () => focusSession.stop());
 ipcMain.handle('focus:status', () => focusSession.status());
 ipcMain.handle('focus:sessions', () => focusSession.recentSessions());

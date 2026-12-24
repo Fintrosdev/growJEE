@@ -2,7 +2,10 @@ name: Build GrowJEE Windows installer
 
 on:
   push:
-    branches: [main, master]
+    branches: [main]
+    paths:
+      - 'windows/GrowJEE.Windows/**'
+      - '.github/workflows/build-windows.yml'
   workflow_dispatch: {}
 
 jobs:

@@ -85,3 +85,12 @@ build/icon.ico         placeholder app icon — swap for your own art
   premium features through the `subscriptions` table we already built there)
   is a natural next step, not done here since it wasn't asked for this round.
 - Unsigned build (see SmartScreen note above).
+
+## v1.1 — web-app integration & new UI
+
+- **Same look as the web app**: Unbounded / DM Sans / JetBrains Mono (bundled in `renderer/fonts`), starfield + grid floor + cursor spotlight, the draggable 3D rank crystal, HUD cards, magnetic buttons, 3D page entrances. The starfield and floor speed up during a focus run.
+- **Same account**: Account page signs in with your web-app email + password (Supabase, same project). Session is stored encrypted via Windows DPAPI (`safeStorage`). Create new accounts on the web app.
+- **Synced progress**: rank, level, XP, streak, stars, daily missions and "next move" are computed from your web data exactly like the web app, refreshed every 60 s and when the window regains focus. Cached for offline use.
+- **Focus runs → web study log**: pick Subject / Chapter / Type before a run; when it ends (≥30 s) a normal study-log entry is added to your web data. If you're offline it's queued and sent on the next sync.
+- Note: the web app saves its whole data blob, last write wins. The desktop app always re-reads right before writing, but if you have the web app open mid-edit, reload it to see desktop-logged minutes.
+- Still never compiled/run on real Windows from here — build with the GitHub Actions workflow and report any error text.
