@@ -21,7 +21,6 @@
     "files": [
       "main.js",
       "preload.js",
-      "build/**/*",
       "src/**/*",
       "renderer/**/*",
       "package.json"
