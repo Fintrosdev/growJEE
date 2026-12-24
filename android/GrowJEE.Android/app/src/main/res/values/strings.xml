@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="blocker_description">GrowJEE uses this service to notice which app is open, read a browser address bar (only to compare it with sites you chose) and spot Reels or Shorts screens. When something you blocked is open it sends you home. It does not read messages or personal content and sends nothing anywhere.</string>
+</resources>

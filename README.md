@@ -55,7 +55,7 @@ The app may occasionally show a short Project M teaser. Use **Mute for a week** 
 
 ## Android app
 
-GrowJEE includes a native Android interface in `android/` with native screens, forms, chapter priorities, and Supabase login and sync to the same account. The app is not a website wrapper. The **Build Android APK** GitHub Actions workflow automatically creates an installable debug APK on changes to the Android app. Download `GrowJEE-Android-APK` from the workflow run's **Artifacts** section. This debug APK is for direct installation; it is not a Google Play release.
+The native Android 1.1 app is in `android/GrowJEE.Android/`. The **Build Android APK** GitHub Actions workflow builds an installable debug APK when Android source changes. Download `GrowJEE-Android-1.1-APK` from the workflow run's **Artifacts** section. This debug APK is for direct installation; it is not a Google Play release.
 
 ## Windows desktop app
 
